@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Student Requests{% endblock %}
+{% block page_title %}Student Requests{% endblock %}
+{% block page_subtitle %}Enrollment requests for your courses{% endblock %}
+
+{% block content %}
+<div class="panel">
+  {% if requests %}
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead><tr><th>Student</th><th>Course</th><th>Requested</th><th></th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td class="d-flex align-items-center gap-2">
+            <span class="avatar-circle">{{ r.student.user.name[:1]|upper }}</span> {{ r.student.user.name }}
+          </td>
+          <td>{{ r.course.name }}</td>
+          <td class="text-muted small">{{ r.requested_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+          <td class="text-end">
+            <form method="POST" action="{{ url_for('trainer.decide_request', request_id=r.id, decision='approved') }}" class="d-inline">
+              <button class="btn btn-sm btn-amber"><i class="bi bi-check-lg me-1"></i>Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('trainer.decide_request', request_id=r.id, decision='rejected') }}" class="d-inline">
+              <button class="btn btn-sm btn-soft text-danger"><i class="bi bi-x-lg me-1"></i>Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-inbox"></i>No pending enrollment requests.</div>
+  {% endif %}
+</div>
+{% endblock %}

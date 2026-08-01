@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Trainer Dashboard{% endblock %}
+{% block page_title %}Welcome back, {{ current_user.name.split(' ')[0] }}{% endblock %}
+{% block page_subtitle %}Your courses and student activity{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-sky"><i class="bi bi-journal-bookmark"></i></div>
+      <div><div class="value">{{ my_courses|length }}</div><div class="label">Assigned Courses</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-emerald"><i class="bi bi-people"></i></div>
+      <div><div class="value">{{ total_students }}</div><div class="label">Total Students</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-amber"><i class="bi bi-inbox"></i></div>
+      <div><div class="value">{{ pending_requests }}</div><div class="label">Pending Requests</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-rose"><i class="bi bi-envelope-paper"></i></div>
+      <div><div class="value">{{ pending_leaves }}</div><div class="label">Student Leave Requests</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-title">Students per Course</div>
+      <canvas id="studentsChart" height="130"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-title">Average Completion %</div>
+      <canvas id="perfChart" height="130"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">My Courses <a href="{{ url_for('trainer.courses') }}" class="small">Manage &rarr;</a></div>
+  {% if my_courses %}
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead><tr><th>Course</th><th>Duration</th><th>Enrolled</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in my_courses %}
+        <tr>
+          <td class="fw-semibold">{{ c.name }}</td>
+          <td>{{ c.duration_weeks }} wks</td>
+          <td>{{ c.enrolled_count }}/{{ c.capacity }}</td>
+          <td>{% if c.is_active %}<span class="badge-status badge-active">Active</span>{% else %}<span class="badge-status badge-inactive">Inactive</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-journal-bookmark"></i>No courses assigned yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  new Chart(document.getElementById('studentsChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ students_per_course|map(attribute=0)|list|tojson }},
+      datasets: [{ data: {{ students_per_course|map(attribute=1)|list|tojson }}, backgroundColor: '#3b82c4', borderRadius: 6 }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  new Chart(document.getElementById('perfChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ perf|map(attribute=0)|list|tojson }},
+      datasets: [{ data: {{ perf|map(attribute=1)|list|tojson }}, backgroundColor: '#1f9d76', borderRadius: 6 }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+</script>
+{% endblock %}

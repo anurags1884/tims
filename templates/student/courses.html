@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Browse Courses{% endblock %}
+{% block page_title %}Browse Courses{% endblock %}
+{% block page_subtitle %}Request enrollment in available courses{% endblock %}
+
+{% block content %}
+<div class="panel mb-3">
+  <form method="GET" class="input-group" style="max-width:360px;">
+    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+    <input type="text" name="q" class="form-control" placeholder="Search courses..." value="{{ search }}">
+    <button class="btn btn-soft">Search</button>
+  </form>
+</div>
+
+{% if courses %}
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-md-6 col-lg-4">
+    <div class="panel h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h6 class="fw-bold mb-0">{{ c.name }}</h6>
+        <span class="badge-status badge-active">${{ '%.0f'|format(c.fee) }}</span>
+      </div>
+      <p class="text-muted small mb-3 flex-grow-1">{{ c.description[:100] ~ '...' if c.description and c.description|length > 100 else (c.description or 'No description provided.') }}</p>
+      <div class="d-flex justify-content-between small text-muted mb-3">
+        <span><i class="bi bi-person-badge"></i> {{ c.trainer.user.name if c.trainer else 'Unassigned' }}</span>
+        <span><i class="bi bi-clock"></i> {{ c.duration_weeks }} wks</span>
+      </div>
+      <div class="small text-muted mb-3"><i class="bi bi-people"></i> {{ c.seats_left }} seats left of {{ c.capacity }}</div>
+
+      {% if c.id in enrolled_ids %}
+        <button class="btn btn-soft w-100" disabled><i class="bi bi-check-circle me-1"></i>Enrolled</button>
+      {% elif c.id in pending_ids %}
+        <button class="btn btn-soft w-100" disabled><i class="bi bi-hourglass-split me-1"></i>Request Pending</button>
+      {% elif c.seats_left <= 0 %}
+        <button class="btn btn-soft w-100" disabled>Course Full</button>
+      {% else %}
+        <form method="POST" action="{{ url_for('student.request_course', course_id=c.id) }}">
+          <button class="btn btn-brand w-100"><i class="bi bi-send me-1"></i>Request Enrollment</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel"><div class="empty-state"><i class="bi bi-journal-x"></i>No courses match your search.</div></div>
+{% endif %}
+{% endblock %}

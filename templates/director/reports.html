@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_subtitle %}Course performance overview{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-title">
+    Course Performance
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('director.export_students') }}" class="btn btn-soft btn-sm"><i class="bi bi-download me-1"></i>Students CSV</a>
+      <a href="{{ url_for('director.export_courses') }}" class="btn btn-soft btn-sm"><i class="bi bi-download me-1"></i>Courses CSV</a>
+    </div>
+  </div>
+  {% if course_performance %}
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead><tr><th>Course</th><th>Enrolled Students</th><th>Average Marks</th></tr></thead>
+      <tbody>
+        {% for row in course_performance %}
+        <tr>
+          <td class="fw-semibold">{{ row.course }}</td>
+          <td>{{ row.enrolled }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="width:120px;"><div class="progress-bar bg-amber" style="width:{{ row.avg_marks }}%; background:#e8a33d;"></div></div>
+              <span class="small">{{ row.avg_marks }}</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-bar-chart"></i>No course data yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

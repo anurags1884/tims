@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Course{% endblock %}
+{% block page_title %}{{ 'Edit Course' if mode == 'edit' else 'Add New Course' }}{% endblock %}
+{% block page_subtitle %}{{ course.name if mode == 'edit' else 'Fill in the course details' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="panel">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+            {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control", rows="3") }}
+          </div>
+          <div class="col-md-4">
+            {{ form.duration_weeks.label(class="form-label") }}
+            {{ form.duration_weeks(class="form-control" + (" is-invalid" if form.duration_weeks.errors else "")) }}
+            {% for e in form.duration_weeks.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            {{ form.fee.label(class="form-label") }}
+            {{ form.fee(class="form-control" + (" is-invalid" if form.fee.errors else "")) }}
+            {% for e in form.fee.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            {{ form.capacity.label(class="form-label") }}
+            {{ form.capacity(class="form-control" + (" is-invalid" if form.capacity.errors else "")) }}
+            {% for e in form.capacity.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-8 d-flex align-items-center">
+            <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>This course is assigned to you: <strong>{{ current_user.name }}</strong></span>
+          </div>
+          <div class="col-md-4 d-flex align-items-center">
+            <div class="form-check">
+              {{ form.is_active(class="form-check-input") }}
+              {{ form.is_active.label(class="form-check-label") }}
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          {{ form.submit(class="btn btn-brand px-4") }}
+          <a href="{{ url_for('trainer.courses') }}" class="btn btn-soft px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

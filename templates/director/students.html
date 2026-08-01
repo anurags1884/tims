@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Manage Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block page_subtitle %}View and monitor all enrolled students{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="input-group" style="max-width:320px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" placeholder="Search students..." data-table-search="#studentsTable">
+    </div>
+    <a href="{{ url_for('director.export_students') }}" class="btn btn-soft"><i class="bi bi-download me-1"></i>Export CSV</a>
+  </div>
+
+  {% if students %}
+  <div class="table-responsive">
+    <table class="table table-modern" id="studentsTable">
+      <thead><tr><th>Student</th><th>Enrollments</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="d-flex align-items-center gap-2">
+            <span class="avatar-circle">{{ s.user.name[:1]|upper }}</span>
+            <div>
+              <div class="fw-semibold">{{ s.user.name }}</div>
+              <div class="text-muted small">{{ s.user.email }}</div>
+            </div>
+          </td>
+          <td>{{ s.enrollments.count() }}</td>
+          <td class="text-muted">{{ s.user.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if s.user.is_active_account %}
+              <span class="badge-status badge-active">Active</span>
+            {% else %}
+              <span class="badge-status badge-inactive">Deactivated</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('director.student_profile', student_id=s.id) }}" class="btn btn-sm btn-soft"><i class="bi bi-eye"></i> View</a>
+            <form method="POST" action="{{ url_for('director.toggle_student_active', student_id=s.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-soft" title="Toggle account status"><i class="bi bi-power"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-mortarboard"></i>No students found.</div>
+  {% endif %}
+</div>
+{% endblock %}

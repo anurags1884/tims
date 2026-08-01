@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}My Progress{% endblock %}
+{% block page_title %}My Progress{% endblock %}
+{% block page_subtitle %}Track your completion and performance{% endblock %}
+
+{% block content %}
+{% if enrollments %}
+<div class="row g-3">
+  {% for e in enrollments %}
+  {% set p = progress_records.get(e.course_id) %}
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <h6 class="fw-bold mb-0">{{ e.course.name }}</h6>
+        <span class="badge-status badge-{{ e.status }}">{{ e.status|capitalize }}</span>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Attendance</span><span class="fw-semibold">{{ attendance_pct.get(e.course_id, 0) }}%</span></div>
+        <div class="progress"><div class="progress-bar bg-info" style="width:{{ attendance_pct.get(e.course_id, 0) }}%"></div></div>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Course Completion</span><span class="fw-semibold">{{ p.completion_percentage if p else 0 }}%</span></div>
+        <div class="progress"><div class="progress-bar bg-success" style="width:{{ p.completion_percentage if p else 0 }}%"></div></div>
+      </div>
+
+      <div class="d-flex justify-content-between small">
+        <span class="text-muted">Marks</span>
+        <span class="fw-semibold">{{ p.marks if p else '—' }} / 100</span>
+      </div>
+      {% if p and p.remarks %}
+      <div class="mt-2 small text-muted"><i class="bi bi-chat-left-quote me-1"></i>{{ p.remarks }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel">
+  <div class="empty-state">
+    <i class="bi bi-graph-up-arrow"></i>
+    No progress data yet — enroll in a course to get started.
+    <div class="mt-2"><a href="{{ url_for('student.browse_courses') }}" class="btn btn-brand btn-sm">Browse Courses</a></div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Manage Courses{% endblock %}
+{% block page_title %}Courses{% endblock %}
+{% block page_subtitle %}Create courses and assign trainers{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="input-group" style="max-width:320px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" placeholder="Search courses..." data-table-search="#coursesTable">
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('director.export_courses') }}" class="btn btn-soft"><i class="bi bi-download me-1"></i>Export CSV</a>
+      <a href="{{ url_for('director.add_course') }}" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i>Add Course</a>
+    </div>
+  </div>
+
+  {% if courses %}
+  <div class="table-responsive">
+    <table class="table table-modern" id="coursesTable">
+      <thead><tr><th>Course</th><th>Trainer</th><th>Duration</th><th>Fee</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td class="fw-semibold">{{ c.name }}</td>
+          <td>{{ c.trainer.user.name if c.trainer else '—' }}</td>
+          <td>{{ c.duration_weeks }} wks</td>
+          <td>${{ '%.2f'|format(c.fee) }}</td>
+          <td>{{ c.enrolled_count }}/{{ c.capacity }}</td>
+          <td>
+            {% if c.is_active %}<span class="badge-status badge-active">Active</span>{% else %}<span class="badge-status badge-inactive">Inactive</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('director.edit_course', course_id=c.id) }}" class="btn btn-sm btn-soft"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('director.delete_course', course_id=c.id) }}" class="d-inline" data-confirm="Delete course '{{ c.name }}'? This cannot be undone.">
+              <button class="btn btn-sm btn-soft text-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-journal-bookmark"></i>No courses yet. Create your first course.</div>
+  {% endif %}
+</div>
+{% endblock %}

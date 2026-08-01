@@ -1,0 +1,81 @@
+<aside class="sidebar">
+  <div class="brand">
+    <span class="mark">TI</span>
+    <span>Training Institute</span>
+  </div>
+  <div class="role-pill">{{ current_user.role }} panel</div>
+
+  <nav class="sidebar-nav">
+    {% if current_user.role == 'director' %}
+      <a class="nav-link {{ 'active' if request.endpoint == 'director.dashboard' }}" href="{{ url_for('director.dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('director.') and 'trainer' in request.endpoint }}" href="{{ url_for('director.trainers') }}">
+        <i class="bi bi-person-badge"></i> Trainers
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint and 'student' in request.endpoint and request.endpoint.startswith('director.') }}" href="{{ url_for('director.students') }}">
+        <i class="bi bi-mortarboard"></i> Students
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint and 'course' in request.endpoint and request.endpoint.startswith('director.') }}" href="{{ url_for('director.courses') }}">
+        <i class="bi bi-journal-bookmark"></i> Courses
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'director.approvals' }}" href="{{ url_for('director.approvals') }}">
+        <i class="bi bi-check2-square"></i> Approvals
+        {% if pending_approvals_count %}<span class="badge-count">{{ pending_approvals_count }}</span>{% endif %}
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'director.reports' }}" href="{{ url_for('director.reports') }}">
+        <i class="bi bi-graph-up-arrow"></i> Reports
+      </a>
+
+    {% elif current_user.role == 'trainer' %}
+      <a class="nav-link {{ 'active' if request.endpoint == 'trainer.dashboard' }}" href="{{ url_for('trainer.dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('trainer.') and 'course' in request.endpoint }}" href="{{ url_for('trainer.courses') }}">
+        <i class="bi bi-journal-bookmark"></i> My Courses
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'trainer.requests_list' }}" href="{{ url_for('trainer.requests_list') }}">
+        <i class="bi bi-inbox"></i> Student Requests
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('trainer.attendance') }}" href="{{ url_for('trainer.attendance') }}">
+        <i class="bi bi-calendar2-check"></i> Attendance
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'trainer.leave' }}" href="{{ url_for('trainer.leave') }}">
+        <i class="bi bi-envelope-paper"></i> Leave Management
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith('trainer.student') }}" href="{{ url_for('trainer.students') }}">
+        <i class="bi bi-people"></i> Student Monitoring
+      </a>
+
+    {% elif current_user.role == 'student' %}
+      <a class="nav-link {{ 'active' if request.endpoint == 'student.dashboard' }}" href="{{ url_for('student.dashboard') }}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'student.browse_courses' }}" href="{{ url_for('student.browse_courses') }}">
+        <i class="bi bi-search"></i> Browse Courses
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'student.my_courses' }}" href="{{ url_for('student.my_courses') }}">
+        <i class="bi bi-journal-bookmark"></i> My Courses
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'student.leave' }}" href="{{ url_for('student.leave') }}">
+        <i class="bi bi-envelope-paper"></i> Leave Request
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'student.progress' }}" href="{{ url_for('student.progress') }}">
+        <i class="bi bi-graph-up-arrow"></i> My Progress
+      </a>
+    {% endif %}
+
+    <hr style="border-color: rgba(255,255,255,0.08); margin: 0.9rem 0.4rem;">
+
+    <a class="nav-link {{ 'active' if request.endpoint == 'common.profile' }}" href="{{ url_for('common.profile') }}">
+      <i class="bi bi-person-circle"></i> My Profile
+    </a>
+    <a class="nav-link {{ 'active' if request.endpoint == 'common.notifications' }}" href="{{ url_for('common.notifications') }}">
+      <i class="bi bi-bell"></i> Notifications
+      {% if unread_count %}<span class="badge-count">{{ unread_count }}</span>{% endif %}
+    </a>
+    <a class="nav-link" href="{{ url_for('auth.logout') }}">
+      <i class="bi bi-box-arrow-right"></i> Log Out
+    </a>
+  </nav>
+</aside>

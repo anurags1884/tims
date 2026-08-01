@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+{% block page_subtitle %}Take daily attendance for your courses{% endblock %}
+
+{% block content %}
+<div class="panel mb-3">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Course</label>
+      <select name="course_id" class="form-select" onchange="this.form.submit()">
+        {% for c in my_courses %}
+        <option value="{{ c.id }}" {{ 'selected' if c.id == course_id }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control" value="{{ selected_date }}" onchange="this.form.submit()" max="{{ selected_date if false else '' }}">
+    </div>
+    <div class="col-md-3">
+      <a href="{{ url_for('trainer.attendance_history', course_id=course_id) }}" class="btn btn-soft w-100"><i class="bi bi-clock-history me-1"></i>View History</a>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  {% if not my_courses %}
+    <div class="empty-state"><i class="bi bi-journal-x"></i>You have no assigned courses yet.</div>
+  {% elif not students %}
+    <div class="empty-state"><i class="bi bi-people"></i>No active students enrolled in this course.</div>
+  {% else %}
+  <form method="POST">
+    <input type="hidden" name="course_id" value="{{ course_id }}">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+    <div class="table-responsive">
+      <table class="table table-modern">
+        <thead><tr><th>Student</th><th>Present</th><th>Absent</th></tr></thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td class="d-flex align-items-center gap-2">
+              <span class="avatar-circle">{{ s.user.name[:1]|upper }}</span> {{ s.user.name }}
+            </td>
+            <td>
+              <input type="radio" name="status_{{ s.id }}" value="present" class="form-check-input"
+                     {{ 'checked' if existing.get(s.id) == 'present' or s.id not in existing }}>
+            </td>
+            <td>
+              <input type="radio" name="status_{{ s.id }}" value="absent" class="form-check-input"
+                     {{ 'checked' if existing.get(s.id) == 'absent' }}>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="submit" class="btn btn-brand mt-3"><i class="bi bi-save me-1"></i>Save Attendance</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

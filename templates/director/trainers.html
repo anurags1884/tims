@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Manage Trainers{% endblock %}
+{% block page_title %}Trainers{% endblock %}
+{% block page_subtitle %}Manage trainer accounts and approvals{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="input-group" style="max-width:320px;">
+      <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control" placeholder="Search trainers..." data-table-search="#trainersTable">
+    </div>
+    <a href="{{ url_for('director.add_trainer') }}" class="btn btn-brand"><i class="bi bi-plus-lg me-1"></i>Add Trainer</a>
+  </div>
+
+  {% if trainers %}
+  <div class="table-responsive">
+    <table class="table table-modern" id="trainersTable">
+      <thead>
+        <tr><th>Trainer</th><th>Specialization</th><th>Experience</th><th>Courses</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for t in trainers %}
+        <tr>
+          <td class="d-flex align-items-center gap-2">
+            <span class="avatar-circle">{{ t.user.name[:1]|upper }}</span>
+            <div>
+              <div class="fw-semibold">{{ t.user.name }}</div>
+              <div class="text-muted small">{{ t.user.email }}</div>
+            </div>
+          </td>
+          <td>{{ t.specialization or '—' }}</td>
+          <td>{{ t.experience_years }} yrs</td>
+          <td>{{ t.courses.count() }}</td>
+          <td>
+            {% if t.user.is_approved %}
+              <span class="badge-status badge-approved">Approved</span>
+            {% else %}
+              <span class="badge-status badge-pending">Pending</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if not t.user.is_approved %}
+            <form method="POST" action="{{ url_for('director.approve_trainer', trainer_id=t.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-soft" title="Approve"><i class="bi bi-check-lg"></i></button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('director.edit_trainer', trainer_id=t.id) }}" class="btn btn-sm btn-soft" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('director.delete_trainer', trainer_id=t.id) }}" class="d-inline" data-confirm="Remove {{ t.user.name }}? This cannot be undone.">
+              <button class="btn btn-sm btn-soft text-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-person-badge"></i>No trainers found.</div>
+  {% endif %}
+</div>
+{% endblock %}

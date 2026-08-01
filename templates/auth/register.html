@@ -1,0 +1,81 @@
+{% extends 'auth/auth_base.html' %}
+{% block title %}Create Account{% endblock %}
+{% block auth_content %}
+  <h2 class="fw-bold mb-1">Create your account</h2>
+  <p class="text-muted mb-4">Join as a student or trainer. Directors are created internally.</p>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      {{ form.role.label(class="form-label") }}
+      {{ form.role(class="form-select", id="roleSelect") }}
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        {{ form.name.label(class="form-label") }}
+        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Jane Doe") }}
+        {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.phone.label(class="form-label") }}
+        {{ form.phone(class="form-control", placeholder="9876543210") }}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      {{ form.email.label(class="form-label") }}
+      {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+      {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="At least 6 characters") }}
+        {% for e in form.password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        {{ form.confirm_password.label(class="form-label") }}
+        {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else "")) }}
+        {% for e in form.confirm_password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <div id="trainerFields" class="d-none">
+      <div class="section-label">Trainer details</div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          {{ form.specialization.label(class="form-label") }}
+          {{ form.specialization(class="form-control", placeholder="e.g. Data Science") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.qualification.label(class="form-label") }}
+          {{ form.qualification(class="form-control", placeholder="e.g. M.Sc Computer Science") }}
+        </div>
+      </div>
+      <div class="mb-3">
+        {{ form.experience_years.label(class="form-label") }}
+        {{ form.experience_years(class="form-control", placeholder="e.g. 5") }}
+      </div>
+      <div class="alert alert-warning small py-2"><i class="bi bi-info-circle me-1"></i> Trainer accounts require Director approval before you can log in.</div>
+    </div>
+
+    {{ form.submit(class="btn btn-brand w-100 py-2 fw-semibold mt-2") }}
+  </form>
+
+  <p class="text-center text-muted small mt-4 mb-0">
+    Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Log in</a>
+  </p>
+
+  <script>
+    const roleSelect = document.getElementById('roleSelect');
+    const trainerFields = document.getElementById('trainerFields');
+    function syncTrainerFields() {
+      trainerFields.classList.toggle('d-none', roleSelect.value !== 'trainer');
+    }
+    roleSelect.addEventListener('change', syncTrainerFields);
+    syncTrainerFields();
+  </script>
+{% endblock %}

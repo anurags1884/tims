@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Welcome back, {{ current_user.name.split(' ')[0] }}{% endblock %}
+{% block page_subtitle %}Your learning at a glance{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-sky"><i class="bi bi-journal-bookmark"></i></div>
+      <div><div class="value">{{ enrollments|length }}</div><div class="label">Enrolled Courses</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-emerald"><i class="bi bi-calendar2-check"></i></div>
+      <div><div class="value">{{ overall_attendance }}%</div><div class="label">Overall Attendance</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-amber"><i class="bi bi-graph-up-arrow"></i></div>
+      <div><div class="value">{{ avg_completion }}%</div><div class="label">Avg. Completion</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="icon-box bg-rose"><i class="bi bi-bell"></i></div>
+      <div><div class="value">{{ recent_notifications|length }}</div><div class="label">Recent Notifications</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-title">My Courses <a href="{{ url_for('student.my_courses') }}" class="small">View all &rarr;</a></div>
+      {% if enrollments %}
+      <div class="table-responsive">
+        <table class="table table-modern">
+          <thead><tr><th>Course</th><th>Attendance</th><th>Completion</th></tr></thead>
+          <tbody>
+            {% for e in enrollments %}
+            {% set p = progress_records.get(e.course_id) %}
+            <tr>
+              <td class="fw-semibold">{{ e.course.name }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="width:90px;"><div class="progress-bar bg-info" style="width:{{ attendance_pct.get(e.course_id, 0) }}%"></div></div>
+                  <span class="small">{{ attendance_pct.get(e.course_id, 0) }}%</span>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress flex-grow-1" style="width:90px;"><div class="progress-bar bg-success" style="width:{{ p.completion_percentage if p else 0 }}%"></div></div>
+                  <span class="small">{{ p.completion_percentage if p else 0 }}%</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-journal-x"></i>
+        You're not enrolled in any courses yet.
+        <div class="mt-2"><a href="{{ url_for('student.browse_courses') }}" class="btn btn-brand btn-sm">Browse Courses</a></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel">
+      <div class="panel-title">Recent Notifications</div>
+      {% if recent_notifications %}
+        {% for n in recent_notifications %}
+        <div class="border-bottom py-2">
+          <div class="small {{ 'fw-semibold' if not n.is_read }}">{{ n.message }}</div>
+          <div class="text-muted small">{{ n.created_at.strftime('%d %b, %I:%M %p') }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state py-3"><i class="bi bi-bell-slash"></i>No notifications yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

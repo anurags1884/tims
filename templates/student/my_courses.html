@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}My Courses{% endblock %}
+{% block page_title %}My Courses{% endblock %}
+{% block page_subtitle %}Courses you're enrolled in{% endblock %}
+
+{% block content %}
+<div class="panel">
+  {% if enrollments %}
+  <div class="table-responsive">
+    <table class="table table-modern">
+      <thead><tr><th>Course</th><th>Trainer</th><th>Enrolled On</th><th>Completion</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for e in enrollments %}
+        {% set p = progress_records.get(e.course_id) %}
+        <tr>
+          <td class="fw-semibold">{{ e.course.name }}</td>
+          <td>{{ e.course.trainer.user.name if e.course.trainer else '—' }}</td>
+          <td class="text-muted">{{ e.enrolled_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="width:90px;"><div class="progress-bar bg-success" style="width:{{ p.completion_percentage if p else 0 }}%"></div></div>
+              <span class="small">{{ p.completion_percentage if p else 0 }}%</span>
+            </div>
+          </td>
+          <td><span class="badge-status badge-{{ e.status }}">{{ e.status|capitalize }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-journal-x"></i>
+    You're not enrolled in any courses yet.
+    <div class="mt-2"><a href="{{ url_for('student.browse_courses') }}" class="btn btn-brand btn-sm">Browse Courses</a></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

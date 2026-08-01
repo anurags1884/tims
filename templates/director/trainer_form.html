@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Trainer{% endblock %}
+{% block page_title %}{{ 'Edit Trainer' if mode == 'edit' else 'Add New Trainer' }}{% endblock %}
+{% block page_subtitle %}{{ trainer.user.name if mode == 'edit' else 'Create a trainer account directly' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="panel">
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+            {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), readonly=(mode=='edit')) }}
+            {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.phone.label(class="form-label") }}
+            {{ form.phone(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.password.label(class="form-label") }} <span class="text-muted small">{{ '(leave blank to keep unchanged)' if mode == 'edit' else '(default: trainer123 if blank)' }}</span>
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+            {% for e in form.password.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.specialization.label(class="form-label") }}
+            {{ form.specialization(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.qualification.label(class="form-label") }}
+            {{ form.qualification(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.experience_years.label(class="form-label") }}
+            {{ form.experience_years(class="form-control") }}
+          </div>
+          {% if mode == 'edit' %}
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check">
+              {{ form.is_approved(class="form-check-input") }}
+              {{ form.is_approved.label(class="form-check-label") }}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          {{ form.submit(class="btn btn-brand px-4") }}
+          <a href="{{ url_for('director.trainers') }}" class="btn btn-soft px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

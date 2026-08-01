@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}Manage your personal details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="panel text-center">
+      <div class="avatar-circle mx-auto mb-3" style="width:72px;height:72px;font-size:1.6rem;">{{ current_user.name[:1]|upper }}</div>
+      <h5 class="fw-bold mb-0">{{ current_user.name }}</h5>
+      <div class="text-muted small mb-2">{{ current_user.email }}</div>
+      <span class="badge-status badge-active text-uppercase">{{ current_user.role }}</span>
+      <hr>
+      <a href="{{ url_for('common.change_password') }}" class="btn btn-soft w-100"><i class="bi bi-shield-lock me-2"></i>Change Password</a>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-title">Personal Information</div>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else "")) }}
+            {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.phone.label(class="form-label") }}
+            {{ form.phone(class="form-control") }}
+          </div>
+
+          {% if current_user.role == 'trainer' %}
+          <div class="col-md-6">
+            {{ form.specialization.label(class="form-label") }}
+            {{ form.specialization(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.qualification.label(class="form-label") }}
+            {{ form.qualification(class="form-control") }}
+          </div>
+          <div class="col-md-4">
+            {{ form.experience_years.label(class="form-label") }}
+            {{ form.experience_years(class="form-control") }}
+          </div>
+          <div class="col-12">
+            {{ form.bio.label(class="form-label") }}
+            {{ form.bio(class="form-control", rows="3") }}
+          </div>
+          {% endif %}
+
+          {% if current_user.role == 'student' %}
+          <div class="col-md-6">
+            {{ form.guardian_name.label(class="form-label") }}
+            {{ form.guardian_name(class="form-control") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.address.label(class="form-label") }}
+            {{ form.address(class="form-control") }}
+          </div>
+          {% endif %}
+        </div>
+        <div class="mt-4">
+          {{ form.submit(class="btn btn-brand px-4") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
